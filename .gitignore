@@ -4,6 +4,8 @@ env/
 ENV/
 env.bak/
 venv.bak/
+.venv
+.venv_pausa
 
 suport/
 
