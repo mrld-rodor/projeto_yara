@@ -51,7 +51,7 @@
    ------------------------------------------------------------------------- */
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 88px; /* compensa header sticky */
+    scroll-padding-top: var(--scroll-pad, 160px);
 }
 
 body.landing {
@@ -83,14 +83,12 @@ body.landing :focus-visible {
    Componentes reutilizáveis
    ------------------------------------------------------------------------- */
 
-/* Container padrão */
 body.landing .container {
     max-width: var(--container);
     margin-inline: auto;
     padding-inline: 1.25rem;
 }
 
-/* Eyebrow — rótulo pequeno em cima de títulos */
 body.landing .eyebrow {
     font-family: var(--font-sans);
     font-size: 0.75rem;
@@ -100,7 +98,6 @@ body.landing .eyebrow {
     color: var(--color-primary);
 }
 
-/* Título de secção */
 body.landing .section-title {
     font-family: var(--font-display);
     font-weight: 500;
@@ -191,7 +188,7 @@ body.landing .divider-ornament svg {
 }
 
 /* =========================================================================
-   Header (sticky) + navegação mobile
+   Header (sticky) + navegação
    ========================================================================= */
 
 body.landing .landing-header {
@@ -209,7 +206,7 @@ body.landing .landing-header-inner {
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block: 0.75rem;
+    padding-block: 0.4rem;
 }
 
 /* Logo */
@@ -221,13 +218,15 @@ body.landing .landing-logo {
     color: inherit;
     flex-shrink: 0;
 }
-body.landing .landing-logo img {
-    height: 72px;
+body.landing .landing-logo-img--desktop {
+    height: 160px;
     width: auto;
-    max-width: 72px;
     object-fit: contain;
     display: block;
     flex-shrink: 0;
+}
+body.landing .landing-logo-img--mobile {
+    display: none;
 }
 body.landing .landing-logo-text {
     display: flex;
@@ -257,9 +256,9 @@ body.landing .landing-nav {
     gap: 2rem;
     align-items: center;
 }
-body.landing .landing-nav > a {
+body.landing .landing-nav > a:not(.btn) {
     font-family: var(--font-sans);
-    font-size: 0.9rem;
+    font-size: 1.25rem;
     font-weight: 500;
     color: var(--color-text-soft);
     text-decoration: none;
@@ -270,14 +269,20 @@ body.landing .landing-nav > a {
         border-color var(--transition);
     white-space: nowrap;
 }
-body.landing .landing-nav > a:hover,
-body.landing .landing-nav > a.is-active {
+body.landing .landing-nav > a:not(.btn):hover,
+body.landing .landing-nav > a:not(.btn).is-active {
     color: var(--color-primary);
     border-bottom-color: var(--color-primary);
 }
 
 /* CTA mobile-only dentro do nav — escondido em desktop */
 body.landing .landing-nav .landing-nav-cta {
+    display: none;
+}
+
+/* Logo girante + botão de fechar (mobile only — escondidos em desktop) */
+body.landing .landing-nav-logo,
+body.landing .landing-nav-close {
     display: none;
 }
 
@@ -290,7 +295,7 @@ body.landing .landing-header-actions {
 }
 body.landing .landing-auth-link {
     font-family: var(--font-sans);
-    font-size: 0.82rem;
+    font-size: 1.25rem;
     font-weight: 500;
     color: var(--color-text-soft);
     text-decoration: none;
@@ -303,7 +308,7 @@ body.landing .landing-auth-link:hover {
 
 body.landing .landing-header-cta {
     padding: 0.72rem 1.35rem;
-    font-size: 0.86rem;
+    font-size: 1.25rem;
 }
 
 /* Hamburger (oculto em desktop) */
@@ -344,57 +349,192 @@ body.landing .landing-nav-toggle[aria-expanded="true"] span:nth-child(3) {
     transform: translateY(-6px) rotate(-45deg);
 }
 
+/* =========================================================================
+   CTA "Agendar sessão" — ênfase quando a secção de agendamento está em vista
+   ========================================================================= */
+body.landing .landing-header-cta.is-active,
+body.landing .landing-nav-cta.is-active {
+    background: var(--color-primary-hover);
+    box-shadow:
+        0 0 0 3px rgba(138, 106, 43, 0.18),
+        0 6px 16px rgba(63, 42, 26, 0.18);
+}
+
+/* Reforço do hover dos CTAs (contra eventual conflito de specificity) */
+body.landing .landing-header-cta:hover,
+body.landing .landing-nav-cta:hover {
+    background: var(--color-primary-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+@keyframes landingLogoSpin {
+    from {
+        transform: rotateY(0deg);
+    }
+    to {
+        transform: rotateY(360deg);
+    }
+}
+
 /* ----- Responsive: mobile (até 880px) ----- */
 @media (max-width: 880px) {
-    body.landing .landing-nav {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
+    body.landing .landing-header {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
         background: var(--color-bg);
-        border-bottom: 1px solid var(--color-border-soft);
-        padding: 0.5rem 1.25rem 1.25rem;
-        transform: translateY(-8px);
-        opacity: 0;
-        pointer-events: none;
-        transition:
-            opacity var(--transition),
-            transform var(--transition);
-        box-shadow: var(--shadow);
-        max-height: calc(100vh - 80px);
-        overflow-y: auto;
     }
-    body.landing .landing-nav.is-open {
-        transform: translateY(0);
-        opacity: 1;
-        pointer-events: auto;
+    body.landing .landing-header-inner {
+        position: relative;
+        justify-content: center;
+        padding-block: 0.25rem;
     }
-    body.landing .landing-nav > a {
-        padding: 0.95rem 0;
-        border-bottom: 1px solid var(--color-border-soft);
-        font-size: 1rem;
+    body.landing .landing-header-actions {
+        position: fixed;
+        right: 1.25rem;
+        top: 1rem;
+        transform: none;
+        z-index: 60;
     }
-    body.landing .landing-nav > a.is-active::after {
+    body.landing .landing-logo-img--desktop {
         display: none;
     }
-    body.landing .landing-nav > a.is-active {
+    body.landing .landing-logo-img--mobile {
+        display: block;
+        height: 320px;
+        width: auto;
+        max-width: 320px;
+        object-fit: contain;
+        flex-shrink: 0;
+        margin-block: 0 1.5rem;
+        transition:
+            height 0.3s ease,
+            margin 0.3s ease,
+            opacity 0.3s ease;
+    }
+    body.landing .landing-logo-text {
+        display: none;
+    }
+    body.landing .landing-nav {
+        position: fixed;
+        inset: 100px 66px;
+        z-index: 70;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0;
+        padding: 1.5rem 1.5rem 2rem;
+        background: rgba(251, 245, 235, 0.72);
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        border: 1px solid rgba(201, 162, 39, 0.45);
+        border-radius: var(--radius-lg);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.55),
+            0 0 0 1px rgba(255, 255, 255, 0.35),
+            0 0 48px rgba(201, 162, 39, 0.22),
+            0 28px 64px rgba(63, 42, 26, 0.28),
+            0 8px 20px rgba(63, 42, 26, 0.14);
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+        pointer-events: none;
+        transition:
+            opacity 280ms ease,
+            transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    body.landing .landing-nav.is-open {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+    body.landing .landing-nav-close {
+        display: flex;
+        position: absolute;
+        top: 1rem;
+        right: 1.25rem;
+        width: 42px;
+        height: 42px;
+        border: 1.5px solid var(--color-primary);
+        border-radius: var(--radius-sm);
+        background: var(--color-bg);
+        cursor: pointer;
+        padding: 0;
+        transition: background var(--transition);
+    }
+    body.landing .landing-nav-close:hover {
+        background: var(--color-bg-soft);
+    }
+    body.landing .landing-nav-close span {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 2px;
+        background: var(--color-text);
+        transform-origin: center;
+    }
+    body.landing .landing-nav-close span:nth-child(1) {
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+    body.landing .landing-nav-close span:nth-child(2) {
+        transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    body.landing .landing-nav-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 180px;
+        height: 180px;
+        margin: 0 auto 1.5rem;
+        perspective: 800px;
+    }
+    body.landing .landing-nav-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
+        transform-origin: center center;
+        animation: landingLogoSpin 10s linear infinite;
+        will-change: transform;
+    }
+    body.landing .landing-nav > a:not(.btn) {
+        position: relative;
+        padding: 1.15rem 2rem;
+        border-bottom: 1px solid transparent;
+        font-size: 1.4rem;
+        text-align: center;
+        min-width: 240px;
+    }
+    body.landing .landing-nav > a:not(.btn):hover,
+    body.landing .landing-nav > a:not(.btn).is-active {
+        border-bottom-color: transparent;
+    }
+    body.landing .landing-nav > a:not(.btn).is-active {
         color: var(--color-primary);
         font-weight: 600;
     }
-
-    /* CTA dentro do menu */
+    body.landing .landing-nav > a:not(.btn).is-active::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0.55rem;
+        transform: translateX(-50%);
+        width: 133px;
+        height: 3px;
+        background: var(--color-primary);
+        border-radius: 2px;
+    }
     body.landing .landing-nav .landing-nav-cta {
         display: inline-flex;
-        margin-top: 1rem;
-        border-bottom: 0;
-        padding: 0.9rem 1.5rem;
+        margin-top: 1.5rem;
+        padding: 1rem 1.9rem;
+        font-size: 1.2rem;
         text-align: center;
         justify-content: center;
     }
-
     body.landing .landing-nav-toggle {
         display: flex;
     }
@@ -404,24 +544,87 @@ body.landing .landing-nav-toggle[aria-expanded="true"] span:nth-child(3) {
     body.landing .landing-header-cta {
         display: none;
     }
+    body.landing .landing-header.is-scrolled {
+        background: transparent;
+        border-bottom-color: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: none;
+    }
+    body.landing .landing-header.is-scrolled .landing-logo-img--mobile {
+        height: 0;
+        max-width: 0;
+        margin-block: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+    body.landing .landing-header.is-scrolled .landing-header-inner {
+        padding-block: 0;
+    }
+    body.landing .landing-header.is-scrolled .landing-nav-toggle {
+        background: var(--color-bg);
+        box-shadow: var(--shadow);
+        border-color: var(--color-primary);
+    }
 }
 
 @media (max-width: 480px) {
     body.landing .landing-header-inner {
         gap: 0.75rem;
-        padding-block: 0.6rem;
+        padding-block: 0.25rem;
     }
-    body.landing .landing-logo img {
-        height: 56px;
-        max-width: 56px;
-    }
-    body.landing .landing-logo-text strong {
-        font-size: 1.05rem;
-    }
-    body.landing .landing-logo-text small {
-        display: none;
+    body.landing .landing-logo-img--mobile {
+        height: 260px;
+        max-width: 260px;
+        margin-block: 2rem 2rem;
     }
     body.landing .landing-logo {
-        gap: 0.65rem;
+        gap: 0;
     }
+    body.landing .landing-header-actions {
+        right: 0.9rem;
+    }
+    body.landing .landing-nav {
+        inset: 100px 20px;
+        padding: 1.25rem 1rem 1.75rem;
+    }
+    body.landing .landing-nav-logo {
+        width: 140px;
+        height: 140px;
+        margin: 4rem auto 3rem;
+    }
+    body.landing .landing-nav > a:not(.btn) {
+        min-width: 0;
+        width: 100%;
+        padding: 1.1rem 1rem;
+        font-size: 1.25rem;
+    }
+
+    body.landing .landing-nav .landing-nav-cta {
+        font-size: 1.1rem;
+        padding: 0.95rem 1.7rem;
+    }
+}
+
+/* =========================================================================
+   Ajuste temporário — altura mínima das secções placeholder
+   (remover quando as secções reais estiverem implementadas)
+   ========================================================================= */
+body.landing > section {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 2px 12px rgba(63, 42, 26, 0.05);
+}
+
+/* Booking não deve ser forçado — tem o seu próprio fluxo */
+body.landing > section#agendamento {
+    min-height: auto;
+    display: block;
+}
+
+/* Espaço entre secções — efeito "flutuante" sobre o background */
+body.landing > section + section {
+    margin-top: 19px;
 }
